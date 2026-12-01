@@ -462,8 +462,9 @@ def fetch_analysis_contacts(source: str) -> tuple[list[dict], str]:
             continue
         contacts.append({
             "Employee": name,
-            "Email": str(row.get("email") or "").strip(),
-            "Phone": str(row.get("phone_number") or "").strip(),
+            # Prefer explicitly named primary fields; retain older API aliases as fallbacks.
+            "Email": str(row.get("primary_email") or row.get("email") or "").strip(),
+            "Phone": str(row.get("primary_contact") or row.get("phone_number") or "").strip(),
         })
     return contacts, source_labels[source]
 
