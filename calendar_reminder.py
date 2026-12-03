@@ -87,7 +87,16 @@ def calendar_contacts_send_sms():
             if not record:
                 skipped += 1
                 continue
-            phone = normalize_phone(record.get("phone_number"))
+            field = str(recipient.get("field") or "phone_number")
+            if field not in {"phone_number", "secondary_contact"}:
+                skipped += 1
+                continue
+            selected_value = str(record.get(field) or "").strip()
+            submitted_value = str(recipient.get("phone") or "").strip()
+            if not selected_value or normalize_phone(selected_value) != normalize_phone(submitted_value):
+                skipped += 1
+                continue
+            phone = normalize_phone(selected_value)
             if not phone:
                 skipped += 1
                 continue
